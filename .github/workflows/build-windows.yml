@@ -1,5 +1,5 @@
 
-name: Build Windows EXE
+name: Build VibePlay Windows EXE
 
 on:
   workflow_dispatch:
@@ -9,11 +9,11 @@ jobs:
     runs-on: windows-latest
 
     steps:
-      - name: Checkout code
+      - name: Checkout project
         uses: actions/checkout@v4
 
       - name: Setup Java
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '25'
@@ -23,11 +23,25 @@ jobs:
         with:
           maven-version: '3.9.9'
 
-      - name: Build JAR
+      - name: Build project
         run: mvn clean package
 
-      - name: Upload build files
+      - name: Install WiX
+        run: choco install wixtoolset --no-progress -y
+
+      - name: Create Windows EXE
+        run: |
+          jpackage `
+            --type exe `
+            --name VibePlay `
+            --input target `
+            --main-jar vibeplay-1.0.0.jar `
+            --dest dist `
+            --win-menu `
+            --win-shortcut
+
+      - name: Upload Windows EXE
         uses: actions/upload-artifact@v4
         with:
-          name: VibePlay-Build
-          path: target/*.jar
+          name: VibePlay-Windows-EXE
+          path: dist/*.exe
